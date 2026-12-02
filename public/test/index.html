@@ -326,55 +326,22 @@
   </script>
   <!-- End InMobi Choice. Consent Manager Tag v3.0 (for TCF 2.2) -->
 
+  <script src="https://cdn.fuseplatform.net/publift/tags/2/4330/fuse.js" async></script>
   <script>
-    // Randomly select a branch for the split test
+    // Get an initialisation-safe reference to the Fuse Queue\n" +
+    const fusetag = window.fusetag || (window.fusetag = { que: [] });
 
-    const adProvider = ["ezoic", "publift"][Math.trunc(Math.random() * 2)]
+    fusetag.que.push(function() {
+      fusetag.pageInit({
+        blockingFuseIds: [
+          'vrec_lhs',
+          'vrec_rhs',
+          'mobile_leaderboard'
+        ],
 
-    if (!sessionStorage.getItem('adProvider')) {
-      // If not set
-      console.log("Setting adProvider in header: " + adProvider)
-      sessionStorage.setItem('adProvider', adProvider);
-    } else {
-      console.log("Ad provider already set in this session: " + sessionStorage.getItem('adProvider'));
-    }
-
-    // Set up any header script tags required by the provider
-
-    switch (adProvider) {
-      case "ezoic":
-        // Shouldn't need anything here if the react sdk does its job
-
-        break;
-      case "publift":
-
-        const publiftScript0 = document.createElement("script");
-        publiftScript0.src = "https://cdn.fuseplatform.net/publift/tags/2/4330/fuse.js";
-        publiftScript0.async = true;
-
-        const publiftScript1 = document.createElement("script");
-        publiftScript1.innerHTML = "" +
-                "// Get an initialisation-safe reference to the Fuse Queue\n" +
-                "    const fusetag = window.fusetag || (window.fusetag = { que: [] });\n" +
-                "\n" +
-                "    fusetag.que.push(function() {\n" +
-                "      fusetag.pageInit({\n" +
-                "        blockingFuseIds: [\n" +
-                "          'vrec_lhs',\n" +
-                "          'vrec_rhs',\n" +
-                "          'mobile_leaderboard'\n" +
-                "        ],\n" +
-                "\n" +
-                "        pageTargets: []\n" +
-                "      });\n" +
-                "    });";
-
-        document.head.appendChild(publiftScript0);
-        document.head.appendChild(publiftScript1);
-
-        break;
-    }
-
+        pageTargets: []
+      });
+    });
   </script>
 
   <!-- Google tag (gtag.js) -->
@@ -385,12 +352,6 @@
     gtag('js', new Date());
 
     gtag('config', 'G-SBM3PJ5HJN');
-
-    gtag('event', 'experience_impression', {
-      exp_variant_string: "Ad-Provider-Test-" + sessionStorage.getItem('adProvider'),
-    });
-
-    console.log("gtag: " + sessionStorage.getItem('adProvider'))
   </script>
 
   <meta charset="UTF-8" />
@@ -399,11 +360,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="The game where you turn words into poop! New game every day. Can you find the shortest path?" />
   <title>Poople - The Official Daily Word Game</title>
-  <script type="module" crossorigin src="/assets/index-B4nMajqv.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-DAQrmn29.css">
 </head>
 <body>
 <div id="root"></div>
-
+<script type="module" src="/src/main.tsx"></script>
 </body>
 </html>

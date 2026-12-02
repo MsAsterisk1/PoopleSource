@@ -26,6 +26,8 @@ type GameAreaProps = {
     onGameOver?: (isOnLoad?: boolean) => void;
     test?: boolean;
     testIndex: number;
+    hintLevel: number;
+    onMakeGuess: (word: string) => void;
 }
 
 export function GameArea(props: GameAreaProps) {
@@ -36,6 +38,8 @@ export function GameArea(props: GameAreaProps) {
     const [errorMessage, setErrorMessage] = useState("")
 
     const makeGuess = useCallback((word: string) => {
+        props.onMakeGuess(word)
+
         setGuesses([...words, word]);
 
         setWords([...words, word])
@@ -145,7 +149,7 @@ export function GameArea(props: GameAreaProps) {
 
     return (
         <div className="GameArea">
-            <RowContainer errorMessage={errorMessage} gameOver={words.at(-1)?.toLowerCase() === "poop"} invalidEntry={invalidEntry} words={words} currentWord={currentWord}/>
+            <RowContainer hintLevel={props.hintLevel} errorMessage={errorMessage} gameOver={words.at(-1)?.toLowerCase() === "poop"} invalidEntry={invalidEntry} words={words} currentWord={currentWord}/>
             <Keyboard onKeyPress={registerKey}/>
         </div>
     );

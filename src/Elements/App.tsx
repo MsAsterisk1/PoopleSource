@@ -13,9 +13,8 @@ import {useNavigate, useSearchParams} from "react-router";
 import Yesterday from "./Content/Yesterday/Yesterday.tsx";
 import {daysSinceEpoch} from "../timeUtils.ts";
 import {Advertisement} from "./Content/Advertising/Advertisement.tsx";
-import {EzoicAd} from "@ezoic/react-sdk";
 
-function App(props: {test?: boolean, adProvider: "publift" | "ezoic"}) {
+function App(props: {test?: boolean}) {
     const [showStats, setShowStats] = useState(false)
     const [showIntro, setShowIntro] = useState(false)
     const [showYesterday, setShowYesterday] = useState(false)
@@ -23,6 +22,13 @@ function App(props: {test?: boolean, adProvider: "publift" | "ezoic"}) {
     const [showEmojiRain, setShowEmojiRain] = useState(false)
     const [perfect, setPerfect] = useState(false)
     const [testIndex, setTestIndex] = useState(-1)
+
+    // 0, 1, or 2
+    // when 0: using a hint shows which letter to change, sets hint level to 1
+    // when 1: using a hint shows which letter to change, and what to change it to. sets hint level to 2
+    // when 2: hint button disabled
+    // set to 0 when a guess is made
+    const [hintLevel, setHintLevel] = useState(0)
 
     const [searchParams] = useSearchParams();
     const navigate = useNavigate();
@@ -37,20 +43,13 @@ function App(props: {test?: boolean, adProvider: "publift" | "ezoic"}) {
     }
 
     useEffect(() => {
-        if (props.adProvider === "publift") {
-            const fusetag = (window as unknown as Window & {
-                fusetag: {
-                    que: (() => void)[]
-                    registerZone: ((id: string) => void)
-                }
-            })?.fusetag
-            fusetag?.que?.push(function() {
-                fusetag?.registerZone('leaderboard-ad')
-                fusetag?.registerZone('rhs-ad')
-                fusetag?.registerZone('lhs-ad')
-            });
-        }
-    }, [props.adProvider]);
+        const fusetag = window.fusetag
+        fusetag?.que?.push(function() {
+            fusetag?.registerZone('leaderboard-ad')
+            fusetag?.registerZone('rhs-ad')
+            fusetag?.registerZone('lhs-ad')
+        });
+    }, []);
 
     useEffect(() => {
         setTestIndex(parseInt(searchParams.get("index") ?? "-1"))
@@ -68,6 +67,14 @@ function App(props: {test?: boolean, adProvider: "publift" | "ezoic"}) {
         }
     }, []);
 
+    const onMakeGuess = useCallback(() => {
+        setHintLevel(0)
+    }, [])
+    
+    const revealHint = useCallback(() => {
+        setHintLevel(Math.min(hintLevel + 1, 2))
+    }, [hintLevel])
+
     function testNext() {
         setTestIndex(testIndex + 1)
         navigate(`/test?index=${testIndex + 1}`)
@@ -76,33 +83,21 @@ function App(props: {test?: boolean, adProvider: "publift" | "ezoic"}) {
 
     return (
         <div className="App">
-            <Header/>
+            <Header disableHint={getGuesses().at(-1) === "poop" || hintLevel === 2} revealHint={revealHint} setShowYesterday={setShowYesterday} setShowStats={setShowStats} setShowIntro={setShowIntro}/>
 
-            <GameArea testIndex={testIndex} test={props.test} onGameOver={onGameOver}/>
+            <GameArea onMakeGuess={onMakeGuess} hintLevel={hintLevel} testIndex={testIndex} test={props.test} onGameOver={onGameOver}/>
             <EmojiRain active={showEmojiRain} count={100}/>
 
             <Advertisement area={"leaderboard"}>
-                {
-                    props.adProvider === "publift" ?
-                        <div id={"leaderboard-ad"} data-fuse="mobile_leaderboard"></div> :
-                        <EzoicAd id={101} />
-                }
+                <div id={"leaderboard-ad"} data-fuse="mobile_leaderboard"></div>
             </Advertisement>
 
             <Advertisement area={"left"}>
-                {
-                    props.adProvider === "publift" ?
-                        <div id={"lhs-ad"} data-fuse="vrec_lhs"></div> :
-                        <EzoicAd id={105} />
-                }
+                <div id={"lhs-ad"} data-fuse="vrec_lhs"></div>
             </Advertisement>
 
             <Advertisement area={"right"}>
-                {
-                    props.adProvider === "publift" ?
-                        <div id={"rhs-ad"} data-fuse="vrec_rhs"></div> :
-                        <EzoicAd id={104} />
-                }
+                <div id={"rhs-ad"} data-fuse="vrec_rhs"></div>
             </Advertisement>
 
             <Modal hidden={!showStats} title={gameWon ? (perfect ? "Perfect!" : "Congratulations!") : ""} onClosePress={() => setShowStats(false)}>
@@ -117,7 +112,7 @@ function App(props: {test?: boolean, adProvider: "publift" | "ezoic"}) {
                 <Yesterday/>
             </Modal>
 
-            <Footer setShowYesterday={setShowYesterday} setShowStats={setShowStats} setShowIntro={setShowIntro}/>
+            <Footer/>
         </div>
     );
 }

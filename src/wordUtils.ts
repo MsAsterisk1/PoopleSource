@@ -30,10 +30,14 @@ export function getWords() {
 }
 
 export function isLetter(str: string) {
-    return str.length === 1 && (str.match(/[a-z]/i) !== null);
+    return str?.length === 1 && (str?.match(/[a-z]/i) !== null);
 }
 
 export function oneLetterDifferent(str0: string, str1: string) {
+    if (!str0 || !str1) {
+        return false
+    }
+
     if (str0.length !== str1.length) {
         return false
     }
@@ -52,12 +56,12 @@ export function getDist(word: string) {
 }
 
 export function isInWordList(word: string) {
-    return getWords().has(word.toLowerCase())
+    return getWords().has(word?.toLowerCase())
 }
 
 export function isValidWord(word: string, prevWord: string) {
     return (
-        getWords().has(word.toLowerCase()) &&
+        isInWordList(word) &&
         word.length === 4 &&
         oneLetterDifferent(word, prevWord)
     )
@@ -66,7 +70,7 @@ export function isValidWord(word: string, prevWord: string) {
 export function getStartWord(index?: number) {
     function pickWord(arr: string[]) {
         const ind = index ?? daysSinceEpoch()
-        return arr[ind];
+        return arr.at(ind % arr.length) ?? "null";
     }
 
     return pickWord(
@@ -74,7 +78,7 @@ export function getStartWord(index?: number) {
             .toLowerCase()
             .split("\n")
             .map(
-                (line) => line.split(",")[0]
+                (line) => line.split(",").at(0) ?? "null"
             )
     )
 }
@@ -84,14 +88,43 @@ export function getTestStartWord(index: number) {
         index = daysSinceEpoch()
     }
 
-    return (
-        startWords
-            .toLowerCase()
-            .split("\n")
-            .map(
-                (line) => line.split(",")[0]
-            )[index]
-    )
+    return getStartWord(index)
+}
+
+export function getBestNextWord(word: string) {
+    return getShortestPath(word).at(1)
+}
+
+export function getBestNextLetter(word: string) {
+    const nextWord = getBestNextWord(word);
+
+    if (!nextWord) {
+        return ""
+    }
+
+    for (let i = 0; i < 4; i++) {
+        if (word.at(i) !== nextWord.at(i)) {
+            return nextWord.at(i);
+        }
+    }
+
+    return ""
+}
+
+export function getBestLetterToChange(word: string) {
+    const nextWord = getBestNextWord(word);
+
+    if (!nextWord) {
+        return -1
+    }
+
+    for (let i = 0; i < 4; i++) {
+        if (word.at(i) !== nextWord.at(i)) {
+            return i
+        }
+    }
+
+    return -1
 }
 
 function getAdjacentWords(word: string) {
@@ -100,7 +133,7 @@ function getAdjacentWords(word: string) {
     for (let i = 0; i < word.length; i++) {
         for (let j = 0; j < 26; j++) {
             const letter = String.fromCharCode('a'.charCodeAt(0) + j)
-            if (word[i].toLowerCase() === letter) {
+            if (word.at(i)?.toLowerCase() === letter) {
                 continue
             }
 
@@ -119,30 +152,38 @@ export function buildTree(start: string): WordTree {
 
     const tree: WordTree = [{"poop": []}]
 
+    if (!isInWordList(start)) {
+        return tree
+    }
+
     // build tree up from poop
     for (let i = 0; i < dist - 1; i++) {
-        tree.push({})
+        const newLevel: WordTreeLevel = {}
+
         for (const word in tree[i]) {
             for (const adjWord of getAdjacentWords(word)) {
                 if (getDist(adjWord) === i + 1) {
-                    if (tree[i + 1][adjWord] !== undefined) {
-                        tree[i + 1][adjWord].push(word)
+                    if (newLevel[adjWord] !== undefined) {
+                        newLevel[adjWord].push(word)
                     } else {
-                        tree[i + 1][adjWord] = [word]
+                        newLevel[adjWord] = [word]
                     }
                 }
             }
         }
+
+        tree.push(newLevel)
     }
 
     // we can stop early and do the top level specially, since we know it will be the start word alone
-    tree.push({})
-    tree[dist][start] = []
+    const topLevel: WordTreeLevel = {}
+    topLevel[start] = []
     for (const word in tree[dist - 1]) {
         if (oneLetterDifferent(word, start)) {
-            tree[dist][start].push(word)
+            topLevel[start].push(word)
         }
     }
+    tree.push(topLevel)
 
     // prune tree down from start word
     for (let i = dist - 1; i > 0; i--) {
@@ -189,7 +230,7 @@ export function getTreeWidth(start: string): number {
     return tree.map(level => Object.keys(level).length).reduce((a, b) => Math.max(a, b))
 }
 
-export function getLogFrequency(word: string): number {
+function getLogFrequency(word: string): number {
     return Math.log(wordFrequencyDict[word])
 }
 

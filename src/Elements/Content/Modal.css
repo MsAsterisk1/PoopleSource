@@ -39,7 +39,7 @@
     box-sizing: border-box;
     max-width: 90vw;
     max-height: 90vh;
-    overflow: scroll;
+    overflow: auto;
 
     background-color: var(--bg_color);
     padding: 2rem 1.5rem 1rem 1.5rem;

@@ -1,0 +1,94 @@
+.Header {
+    grid-area: header;
+
+    position: relative;
+
+    .header-container {
+        display: flex;
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+
+        margin-block-start: 0.3rem;
+
+        .title {
+            display: flex;
+            justify-content: flex-start;
+            align-items: baseline;
+
+            font-family: Arial Black,sans-serif;
+            font-size: 0.5rem;
+            margin-inline: 0.5rem;
+            line-height: 0.5;
+
+            img {
+                height: 1rem;
+                margin-left: .5em;
+                user-select: none;
+            }
+        }
+
+        .subheader {
+            color: var(--secondary_color);
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            /*top: 0.5rem;*/
+        }
+
+        .header-buttons {
+            display: flex;
+            gap: 12px;
+
+            #menu-button {
+                border-radius: 20%;
+
+                &:hover {
+                    background-color: rgb(from var(--secondary_color) r g b / 50%);
+                }
+
+                &:active, &.menu-active {
+                    background-color: var(--secondary_color);
+                }
+            }
+
+            #menu-button {
+                user-select: none;
+                opacity: 75%;
+                font-size: 1.5rem;
+
+                width: 3rem;
+                height: 3rem;
+
+                display: flex;
+                align-items: center;
+                justify-content: center;
+
+                margin-inline: 0.5rem;
+
+                position: relative;
+            }
+        }
+    }
+
+    .MenuDropdown {
+        position: absolute;
+        z-index: 999;
+        top: calc(100% - 0.5rem);
+        right: 0.5rem;
+    }
+
+    @media (orientation: portrait) {
+        .MenuDropdown {
+            left: 0;
+            right: 0;
+        }
+    }
+
+    hr {
+        background-color: var(--secondary_color);
+        opacity: 50%;
+        border: none;
+        border-top: 1px solid rgba(0,0,0,.1);
+    }
+}

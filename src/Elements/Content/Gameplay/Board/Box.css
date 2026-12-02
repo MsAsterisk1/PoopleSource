@@ -13,6 +13,16 @@
     background-color: transparent;
     color: var(--primary_color);
     outline: none;
+
+    transition: box-shadow 0.2s ease-out;
+
+    &.hint {
+        box-shadow: 0 0 10px var(--accent_color);
+
+        &.hint-letter {
+            color: var(--secondary_color);
+        }
+    }
 }
 
 .Box.highlight {

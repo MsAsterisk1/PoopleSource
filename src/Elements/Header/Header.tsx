@@ -1,20 +1,64 @@
 import logo from "./Poople.svg"
-import "./header.css"
+import "./Header.css"
 import {daysSinceEpoch} from "../../timeUtils.ts";
 import {getStartWord} from "../../wordUtils.ts";
+import {MenuDropdown} from "./MenuDropdown.tsx";
+import {useCallback, useEffect, useRef, useState} from "react";
+import HintButton from "./HintButton.tsx";
+import Tooltip from "../Tooltip/Tooltip.tsx";
+import {
+    compareVersions, getLatestVersionPlayed,
+    getTimeLastWon,
+    setLatestVersionPlayedToCurrent
+} from "../../localStorageUtils.ts";
 
-export function Header() {
+
+type HeaderProps = {
+    setShowYesterday: (showYesterday: boolean) => void;
+    setShowStats: (showStats: boolean) => void;
+    setShowIntro: (showIntro: boolean) => void;
+    disableHint: boolean;
+    revealHint: () => void;
+}
+
+export function Header(props: HeaderProps) {
+
+    const [showMenuDropdown, setShowMenuDropdown] = useState(false)
+
+    const [showMenuDropdownTooltip, setShowMenuDropdownTooltip] = useState(false)
+    
+    useEffect(() => {
+
+        if (compareVersions(getLatestVersionPlayed() ?? "0.0.0", "1.133.0") === -1 && getTimeLastWon() !== undefined) {
+            setShowMenuDropdownTooltip(true)
+        }
+        
+        setLatestVersionPlayedToCurrent()
+    }, [])
+    
+    const menuButtonRef = useRef(null);
+
+    const onMenuButtonClick = useCallback(() => {
+        setShowMenuDropdown(!showMenuDropdown)
+        setShowMenuDropdownTooltip(false)
+    }, [showMenuDropdown])
+    
     return (
         <div className="Header">
-            <div id={"header-links"}>
-                <a href={"/privacy"}>Privacy</a>
-                <a href={"/about"}>About</a>
+            <div className="header-container">
+                <div className="title">
+                    <h1>Poople</h1>
+                    <img src={logo} alt={"💩"}/>
+                </div>
+                <span className={"subheader"}>#{daysSinceEpoch()}: {getStartWord().toUpperCase()}</span>
+                <div className={"header-buttons"}>
+                    <HintButton disableHint={props.disableHint} zoneCode={"hint-reward"} revealHint={props.revealHint}/>
+                    {/*<div id={"hint-button"}></div>*/}
+                    <div id={"menu-button"} ref={menuButtonRef} className={showMenuDropdown ? "menu-active" : ""} onClick={onMenuButtonClick}>☰</div>
+                    <Tooltip anchorRef={menuButtonRef} isVisible={showMenuDropdownTooltip} content={"Stats and yesterday's answer have moved here!"} variant={"info"}/>
+                </div>
             </div>
-            <div className="title">
-                <h1>Poople</h1>
-                <img src={logo} alt={"💩"}/>
-            </div>
-            <span className={"subheader"}>#{daysSinceEpoch()}: {getStartWord().toUpperCase()}</span>
+            <MenuDropdown setShowYesterday={props.setShowYesterday} setShowStats={props.setShowStats} setShowIntro={props.setShowIntro} show={showMenuDropdown}/>
             <hr/>
         </div>
     );

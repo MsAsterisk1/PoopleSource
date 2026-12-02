@@ -44,7 +44,9 @@
     padding: var(--fade-thickness) 16px;
 
     overflow-x: clip;
-    overflow-y: scroll;
+    overflow-y: auto;
+
+    scrollbar-gutter: stable both-edges;
 }
 
 .RowContainer #ScrollContainer::-webkit-scrollbar {

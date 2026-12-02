@@ -7,6 +7,8 @@
 
     font-weight: lighter;
     opacity: 50%;
+
+    min-height: 0.5rem;
 }
 
 @media (orientation: portrait) {

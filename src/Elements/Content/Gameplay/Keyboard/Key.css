@@ -1,5 +1,5 @@
 .Key {
-    --key_width: min(2.0rem, 8vw);
+    --key_width: min(2.5rem, 8vw);
     --key_height: min(2.67rem, 10.67vw);
 
     transition-duration: 0.1s;
