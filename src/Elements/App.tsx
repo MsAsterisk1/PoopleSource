@@ -6,7 +6,7 @@ import {Stats} from "./Content/Stats/Stats";
 import {Intro} from "./Content/Intro/Intro";
 import {GameArea} from "./Content/Gameplay/GameArea";
 import {Modal} from "./Content/Modal";
-import {getGuesses, getTimeLastWon} from "../localStorageUtils.ts";
+import {getGuesses, getTimeLastWon, setSavedHintLevel} from "../localStorageUtils.ts";
 import {getDist, getStartWord} from "../wordUtils.ts";
 import {EmojiRain} from "./Content/Gameplay/EmojiRain.tsx";
 import {useNavigate, useSearchParams} from "react-router";
@@ -69,10 +69,12 @@ function App(props: {test?: boolean}) {
 
     const onMakeGuess = useCallback(() => {
         setHintLevel(0)
+        setSavedHintLevel(0)
     }, [])
     
     const revealHint = useCallback(() => {
-        setHintLevel(Math.min(hintLevel + 1, 2))
+        setSavedHintLevel(Math.min(hintLevel + 1, 2))
+        setHintLevel(value => Math.min(value + 1, 2))
     }, [hintLevel])
 
     function testNext() {
@@ -85,7 +87,7 @@ function App(props: {test?: boolean}) {
         <div className="App">
             <Header disableHint={getGuesses().at(-1) === "poop" || hintLevel === 2} revealHint={revealHint} setShowYesterday={setShowYesterday} setShowStats={setShowStats} setShowIntro={setShowIntro}/>
 
-            <GameArea onMakeGuess={onMakeGuess} hintLevel={hintLevel} testIndex={testIndex} test={props.test} onGameOver={onGameOver}/>
+            <GameArea onMakeGuess={onMakeGuess} hintLevel={hintLevel} setHintLevel={setHintLevel} testIndex={testIndex} test={props.test} onGameOver={onGameOver}/>
             <EmojiRain active={showEmojiRain} count={100}/>
 
             <Advertisement area={"leaderboard"}>

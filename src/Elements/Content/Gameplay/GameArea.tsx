@@ -9,7 +9,7 @@ import {
     getTimeLastPlayed,
     getTimeLastWon,
     setGuesses, setStreak,
-    setTimeLastPlayed
+    setTimeLastPlayed, setSavedHintLevel, getSavedHintLevel
 } from "../../../localStorageUtils.ts";
 import {
     getDist,
@@ -27,6 +27,7 @@ type GameAreaProps = {
     test?: boolean;
     testIndex: number;
     hintLevel: number;
+    setHintLevel: (hintLevel: number) => void;
     onMakeGuess: (word: string) => void;
 }
 
@@ -99,7 +100,13 @@ export function GameArea(props: GameAreaProps) {
         if (!isToday(getTimeLastPlayed()) || getGuesses().length === 0 || getGuesses()[0] !== getStartWord()) {
             setGuesses([getStartWord()]);
             setCurrentWord("")
+
+            props.setHintLevel(0)
+            setSavedHintLevel(0)
         }
+
+        props.setHintLevel(getSavedHintLevel() ?? 0)
+        setSavedHintLevel(getSavedHintLevel() ?? 0)
 
         if (!isYesterday(getTimeLastWon()) && !isToday(getTimeLastWon())) {
             setStreak(0)
