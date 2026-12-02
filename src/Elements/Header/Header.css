@@ -17,12 +17,18 @@
             align-items: baseline;
 
             font-family: Arial Black,sans-serif;
-            font-size: 0.5rem;
-            margin-inline: 0.5rem;
+            font-size: 0.6rem;
+            margin-inline: 0.8rem;
             line-height: 0.5;
 
+            @media (max-width: 22rem) {
+                h1 {
+                    display: none;
+                }
+            }
+
             img {
-                height: 1rem;
+                height: 1.2rem;
                 margin-left: .5em;
                 user-select: none;
             }
@@ -34,6 +40,14 @@
             left: 50%;
             transform: translateX(-50%);
             /*top: 0.5rem;*/
+
+            @media (max-width: 22rem) {
+                & {
+                    position: relative;
+                    left: 0;
+                    transform: none;
+                }
+            }
         }
 
         .header-buttons {

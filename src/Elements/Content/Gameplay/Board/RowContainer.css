@@ -2,7 +2,7 @@
     position: relative;
     grid-area: rows;
     width: 100%;
-    margin-bottom: 16px;
+    /*margin-bottom: 16px;*/
     box-sizing: border-box;
 
     display: flex;
@@ -55,7 +55,7 @@
 
 .FadeArea {
     position: absolute;
-    top: 1.8em;
+    top: 0;
     bottom: 0;
     width: fit-content;
 }

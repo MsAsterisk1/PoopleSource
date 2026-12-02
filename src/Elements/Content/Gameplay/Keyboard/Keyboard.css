@@ -2,7 +2,7 @@
     position: relative;
     grid-area: keyboard;
     width: fit-content;
-    margin: auto;
+    margin: auto auto 0.3rem;
 }
 
 .KeyboardRow {
