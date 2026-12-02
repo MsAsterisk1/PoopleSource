@@ -14,10 +14,12 @@
     color: var(--primary_color);
     outline: none;
 
-    transition: box-shadow 0.2s ease-out;
+    transition: box-shadow 0.1s ease-out, background-color 0.1s ease-out;
 
     &.hint {
         box-shadow: 0 0 10px var(--accent_color);
+
+        background-color: #1976D280;
 
         &.hint-letter {
             color: var(--secondary_color);
