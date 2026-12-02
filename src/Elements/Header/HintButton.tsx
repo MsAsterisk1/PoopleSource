@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { useFuseRewarded } from './../../useFuseRewarded';
 import { getHints, setHints } from "../../localStorageUtils.ts";
@@ -85,20 +85,20 @@ export default function HintButton({ zoneCode, disableHint, revealHint }: HintBu
         };
     }, []);
 
-    const handleAction = () => {
-        // 2. CHECK THE LOCK: If locked, exit immediately to prevent double-spending
+    const handleAction = (e: React.MouseEvent<HTMLButtonElement>) => {
+        // 1. CHECK THE LOCK: If locked, exit immediately to prevent double-spending
         if (isActionLockedRef.current) return;
 
-        // 3. ENGAGE THE LOCK
+        // 2. ENGAGE THE LOCK
         isActionLockedRef.current = true;
 
-        // 4. RELEASE THE LOCK after 500ms
+        // 3. RELEASE THE LOCK after 500ms
         if (actionLockTimeoutRef.current) clearTimeout(actionLockTimeoutRef.current);
         actionLockTimeoutRef.current = setTimeout(() => {
             isActionLockedRef.current = false;
         }, 500);
 
-        // 5. Execute original logic
+        // 4. Execute logic
         if (bankedHints > 0) {
             setHints(bankedHints - 1);
             setBankedHints((prev) => prev - 1);
@@ -118,6 +118,10 @@ export default function HintButton({ zoneCode, disableHint, revealHint }: HintBu
                 setShowLoadingTooltip(false);
             }, 3000);
         }
+
+        // 5. BLUR THE BUTTON
+        // This removes lingering focus so a subsequent Enter press does nothing.
+        e.currentTarget.blur();
     };
 
     // const isDisabled =
