@@ -7,10 +7,11 @@ import {useCallback, useEffect, useRef, useState} from "react";
 import HintButton from "./HintButton.tsx";
 import Tooltip from "../Tooltip/Tooltip.tsx";
 import {
-    compareVersions, getLatestVersionPlayed,
+    getLatestVersionPlayed,
     getTimeLastWon,
     setLatestVersionPlayedToCurrent
 } from "../../localStorageUtils.ts";
+import {compareVersions} from "../../versionManager.ts";
 
 
 type HeaderProps = {
@@ -29,6 +30,7 @@ export function Header(props: HeaderProps) {
     
     useEffect(() => {
 
+        // v1.133.0: layout changed
         if (compareVersions(getLatestVersionPlayed() ?? "0.0.0", "1.133.0") === -1 && getTimeLastWon() !== undefined) {
             setShowMenuDropdownTooltip(true)
         }
