@@ -16,9 +16,10 @@
 
     transition: box-shadow 0.1s ease-out, background-color 0.1s ease-out;
 
-    &.hint {
-        box-shadow: 0 0 10px var(--accent_color);
+    box-shadow: 0 0 0.2rem 0.2rem #1976D200;
 
+    &.hint {
+        box-shadow: 0 0 0.2rem 0.2rem #1976D280;
         background-color: #1976D280;
 
         &.hint-letter {
