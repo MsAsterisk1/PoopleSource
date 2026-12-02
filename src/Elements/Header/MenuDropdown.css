@@ -28,16 +28,20 @@
 
     clip-path: inset(0px -20px -20px -20px);
 
-    span {
+    span, a {
         line-height: var(--option-height);
         user-select: none;
+
+        color: var(--primary_color);
+        text-decoration: none;
+        cursor: default;
 
         width: 100%;
         text-align: start;
 
         padding-inline: 1rem;
 
-        & + span {
+        & + span, & + a {
             border-block-start: 1px solid rgb(from var(--secondary_color) r g b / 0.2);
         }
 
