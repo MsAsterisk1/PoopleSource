@@ -54,7 +54,7 @@ export function Histogram(props: HistogramProps) {
     return (
         <div className="Histogram">
             <b>Distribution:</b>
-            <p className="HistogramAxisLabel">Extra guesses</p>
+            <p className="HistogramAxisLabel">Extra moves</p>
             {bars}
         </div>
     );

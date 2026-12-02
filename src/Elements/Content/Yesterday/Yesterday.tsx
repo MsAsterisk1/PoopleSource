@@ -24,7 +24,7 @@ export default function Yesterday() {
     return (
         <div className={"Yesterday"}>
 
-            <p>The shortest path yesterday was {dist} guesses,
+            <p>The shortest path yesterday was {dist} moves,
                 and there {widthQuanitifier} to get there! {presentingSentence}</p>
 
             <div className={"row-container"}>

@@ -24,7 +24,7 @@ export function Totals() {
                 </div>
                 <div className={"Entry"}>
                     <h2>{avgExtra.toFixed(2)}</h2>
-                    <p>Avg. Extra Guesses</p>
+                    <p>Avg. Extra Moves</p>
                 </div>
                 <div className={"Entry"}>
                     <h2>{getStreak()}</h2>
