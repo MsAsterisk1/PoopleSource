@@ -16,14 +16,16 @@
 
     transition: box-shadow 0.1s ease-out, background-color 0.1s ease-out;
 
-    box-shadow: 0 0 0.2rem 0.2rem #1976D200;
+    box-shadow: 0 0 0.1rem 0.2rem rgb(30 143 255 / 0.0);
 
     &.hint {
-        box-shadow: 0 0 0.2rem 0.2rem #1976D280;
-        background-color: #1976D280;
+        box-shadow: 0 0 0.1rem 0.2rem rgb(30 143 255 / 0.4);
+        background-color: rgb(30 143 255 / 0.4);
 
         &.hint-letter {
             color: var(--secondary_color);
+            -webkit-text-fill-color: transparent;
+            -webkit-text-stroke: 1px var(--primary_color);
         }
     }
 }
