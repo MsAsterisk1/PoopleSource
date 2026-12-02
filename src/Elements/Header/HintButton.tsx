@@ -22,7 +22,7 @@ interface HintButtonProps {
 }
 
 export default function HintButton({ zoneCode, disableHint, revealHint }: HintButtonProps) {
-    const [bankedHints, setBankedHints] = useState(getHints() ?? 3);
+    const [bankedHints, setBankedHints] = useState(Math.max(Math.min(getHints() ?? 3, 3), 0));
     const { adReady, reward, error, isAdBlocked, isAdPlaying, showRewardedAd } = useFuseRewarded({ zoneCode });
 
     const [showLoadingTooltip, setShowLoadingTooltip] = useState(false);
@@ -32,6 +32,10 @@ export default function HintButton({ zoneCode, disableHint, revealHint }: HintBu
 
     // 1. Create a ref to anchor the tooltip
     const buttonRef = useRef<HTMLButtonElement>(null);
+
+    // --- NEW: COOLDOWN LOCK REFS ---
+    const isActionLockedRef = useRef(false);
+    const actionLockTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     const revealHintRef = useRef(revealHint);
     useEffect(() => {
@@ -77,10 +81,24 @@ export default function HintButton({ zoneCode, disableHint, revealHint }: HintBu
     useEffect(() => {
         return () => {
             if (loadingTimerRef.current) clearTimeout(loadingTimerRef.current);
+            if (actionLockTimeoutRef.current) clearTimeout(actionLockTimeoutRef.current); // Cleanup lock timer
         };
     }, []);
 
     const handleAction = () => {
+        // 2. CHECK THE LOCK: If locked, exit immediately to prevent double-spending
+        if (isActionLockedRef.current) return;
+
+        // 3. ENGAGE THE LOCK
+        isActionLockedRef.current = true;
+
+        // 4. RELEASE THE LOCK after 500ms
+        if (actionLockTimeoutRef.current) clearTimeout(actionLockTimeoutRef.current);
+        actionLockTimeoutRef.current = setTimeout(() => {
+            isActionLockedRef.current = false;
+        }, 500);
+
+        // 5. Execute original logic
         if (bankedHints > 0) {
             setHints(bankedHints - 1);
             setBankedHints((prev) => prev - 1);
@@ -101,6 +119,11 @@ export default function HintButton({ zoneCode, disableHint, revealHint }: HintBu
             }, 3000);
         }
     };
+
+    // const isDisabled =
+    //     disableHint ||
+    //     isAdPlaying ||
+    //     bankedHints <= 0
 
     let isDisabled = true;
     if (disableHint) isDisabled = true;
@@ -124,7 +147,7 @@ export default function HintButton({ zoneCode, disableHint, revealHint }: HintBu
     }
 
     // --- BADGE LOGIC ---
-    let badgeContent: ReactNode = null;
+    let badgeContent: ReactNode;
     let badgeClass = "";
 
     if (disableHint) {
@@ -147,7 +170,6 @@ export default function HintButton({ zoneCode, disableHint, revealHint }: HintBu
 
     return (
         <div id="hint-wrapper">
-            {/* 3. Attach the ref here */}
             <button
                 ref={buttonRef}
                 onClick={handleAction}
@@ -164,7 +186,6 @@ export default function HintButton({ zoneCode, disableHint, revealHint }: HintBu
                 )}
             </button>
 
-            {/* 4. Drop in the generic Tooltip component */}
             <Tooltip
                 anchorRef={buttonRef}
                 isVisible={isTooltipVisible}
