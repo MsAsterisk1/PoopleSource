@@ -1,3 +1,9 @@
+@property --glow {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 0;
+}
+
 .Box {
     width: min(4rem, 15vw);
     height: min(4rem, 15vw);
@@ -16,11 +22,27 @@
 
     transition: box-shadow 0.1s ease-out, background-color 0.1s ease-out;
 
-    box-shadow: 0 0 0.1rem 0.2rem rgb(30 143 255 / 0.0);
+    /*box-shadow: 0 0 0.1rem 0.2rem rgb(30 143 255 / 0.0);*/
 
     &.hint {
-        box-shadow: 0 0 0.1rem 0.2rem rgb(30 143 255 / 0.4);
-        background-color: rgb(30 143 255 / 0.4);
+        --glow-color: rgb(30 143 255 / 0.5);
+        --glow-blur: 0.2rem;
+
+        --ramp-duration: 500ms;    /* how long to ramp 0 → max */
+        --pulse-duration: 3s;      /* one full 80% → 60% → 80% breath */
+
+        box-shadow:
+            0 0 0.2rem 0.2rem
+            color-mix(in srgb, var(--glow-color) calc(var(--glow) * 100%), transparent);
+
+        animation:
+            /* runs once, holds its end value */
+                glow-ramp var(--ramp-duration) cubic-bezier(0.4, 0, 0.2, 1) forwards,
+                    /* starts exactly when the ramp ends, then loops forever */
+                glow-pulse var(--pulse-duration) ease-in-out var(--ramp-duration) infinite;
+
+        /*box-shadow: 0 0 0.1rem 0.2rem rgb(30 143 255 / 0.4);*/
+        background-color: color-mix(in srgb, var(--glow-color) calc(var(--glow) * 100%), transparent);
 
         &.hint-letter {
             color: var(--secondary_color);
@@ -51,4 +73,14 @@
         background-color: var(--highlight_color);
         transform: scaleX(1);
     }
+}
+
+@keyframes glow-ramp {
+    0%   { --glow: 0; }
+    100% { --glow: 1.0; }
+}
+
+@keyframes glow-pulse {
+    0%, 100% { --glow: 1.0; }
+    50%      { --glow: 0.6; }
 }
