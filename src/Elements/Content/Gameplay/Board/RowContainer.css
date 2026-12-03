@@ -13,6 +13,13 @@
 }
 
 .RowContainer .ErrorMessage {
+    position: relative;
+    z-index: 999;
+    padding-block: 0.2rem;
+    width: 100%;
+    background-color: var(--bg_color);
+    box-shadow: 0 0.2rem 0.2rem var(--bg_color);
+
     color: var(--secondary_color);
     opacity: 1;
 }
