@@ -21,7 +21,7 @@ root.render(
         <BrowserRouter>
             <Routes>
                 <Route path="/" element={<App />} />
-                <Route path="/test" element={<App test />} />
+                {/*<Route path="/test" element={<App test />} />*/}
                 <Route path="/support" element={<Support />} />
             </Routes>
         </BrowserRouter>

@@ -1,56 +1,69 @@
 .Modal {
     --modal-fade-time: 0.2s;
 
-    transition-property: opacity;
-    transition-duration: var(--modal-fade-time);
-    transition-timing-function: ease-in;
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    inline-size: fit-content;
+    block-size: fit-content;
+    max-width: 90svw;
+    max-height: 90svh;
+
+    box-sizing: border-box;
+    padding: 0;
+    border: var(--secondary_color) 1px solid;
+    border-radius: 0.5rem;
+    background-color: var(--bg_color);
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+
+    overflow: hidden;
+
+    opacity: 0;
+    transition:
+            opacity var(--modal-fade-time) ease-in,
+            overlay var(--modal-fade-time) allow-discrete,
+            display var(--modal-fade-time) allow-discrete;
 }
 
-.fade-in {
+.Modal[open] {
+    display: flex;
+    flex-direction: column;
     opacity: 1;
 }
 
-.hide {
-    pointer-events: none;
-    opacity: 0;
+@starting-style {
+    .Modal[open] {
+        opacity: 0;
+    }
 }
 
-.ModalBackdrop {
-    position: fixed;
-    top: 0;
-    left: 0;
-    bottom: 0;
-    right: 0;
-
-    z-index: 999;
-
+.Modal::backdrop {
     background-color: black;
     opacity: 0.5;
+
+    transition:
+            opacity var(--modal-fade-time) ease-in,
+            overlay var(--modal-fade-time) allow-discrete,
+            display var(--modal-fade-time) allow-discrete;
 }
 
-.ModalContent {
-    position: fixed;
-    top: 0;
-    left: 0;
-    translate: calc(50vw - 50%) calc(50vh - 50%);
+@starting-style {
+    .Modal[open]::backdrop {
+        opacity: 0;
+    }
+}
 
-    z-index: 1000;
-
-    box-sizing: border-box;
-    max-width: 90vw;
-    max-height: 90vh;
-    overflow: auto;
-
-    background-color: var(--bg_color);
+.ModalBody {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
     padding: 2rem 1.5rem 1rem 1.5rem;
-    border-radius: 0.5rem;
-    border: var(--secondary_color) 1px solid;
-
-    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
 }
 
-.ModalContent::-webkit-scrollbar {
-    display: none;
+/* Prevents the outline from flashing when we programmatically focus the title */
+.ModalTitle:focus {
+    outline: none;
 }
 
 .ModalCloseButton {
@@ -63,11 +76,10 @@
     right: 0.5rem;
     cursor: pointer;
     user-select: none;
+    z-index: 1;
+    border-radius: 0.25rem;
 }
 
-.ModalContent > .ModalTitle {
-    font-size: x-large;
-    line-height: 0;
-    font-weight: normal;
-    text-align: center;
+.ModalCloseButton:focus {
+    outline: none;
 }

@@ -1,16 +1,17 @@
 import {Key} from "./Key";
 import "./Keyboard.css"
+import {useCallback} from "react";
 
 type KeyboardProps = {
     onKeyPress: (str: string) => void;
 }
 
-export function Keyboard(props: KeyboardProps) {
-    function StringToKeys(str: string) {
+export function Keyboard({ onKeyPress }: KeyboardProps) {
+    const stringToKeys = useCallback((str: string) => {
         return str.split("").map((item, index) => {
-            return <Key onClick={() => props.onKeyPress(item)} cap={item.toUpperCase()} key={index} />
+            return <Key onClick={() => onKeyPress(item)} cap={item.toUpperCase()} key={index} />
         })
-    }
+    }, [onKeyPress])
     
     const row0 = "qwertyuiop"
     const row1 = "asdfghjkl"
@@ -19,15 +20,15 @@ export function Keyboard(props: KeyboardProps) {
     return (
         <div className="Keyboard">
             <div className={"KeyboardRow"}>
-                {StringToKeys(row0)}
+                {stringToKeys(row0)}
             </div>
             <div className={"KeyboardRow"}>
-                {StringToKeys(row1)}
+                {stringToKeys(row1)}
             </div>
             <div className={"KeyboardRow"}>
-                <Key onClick={() => props.onKeyPress("Enter")} cap={"Enter"} id={"enter"}/>
-                {StringToKeys(row2)}
-                <Key onClick={() => props.onKeyPress("Backspace")} cap={"⌫"} id={"backspace"}/>
+                <Key onClick={() => onKeyPress("Enter")} cap={"Enter"} id={"enter"}/>
+                {stringToKeys(row2)}
+                <Key onClick={() => onKeyPress("Backspace")} cap={"⌫"} id={"backspace"}/>
             </div>
         </div>
     );

@@ -20,6 +20,7 @@ type HeaderProps = {
     setShowIntro: (showIntro: boolean) => void;
     disableHint: boolean;
     revealHint: () => void;
+    gameWon: boolean;
 }
 
 export function Header(props: HeaderProps) {
@@ -41,9 +42,9 @@ export function Header(props: HeaderProps) {
     const menuButtonRef = useRef(null);
 
     const onMenuButtonClick = useCallback(() => {
-        setShowMenuDropdown(!showMenuDropdown)
+        setShowMenuDropdown(value => !value);
         setShowMenuDropdownTooltip(false)
-    }, [showMenuDropdown])
+    }, [])
     
     return (
         <div className="Header">
@@ -54,7 +55,7 @@ export function Header(props: HeaderProps) {
                 </div>
                 <span className={"subheader"}>#{daysSinceEpoch()}: {getStartWord().toUpperCase()}</span>
                 <div className={"header-buttons"}>
-                    <HintButton disableHint={props.disableHint} zoneCode={"hint-reward"} revealHint={props.revealHint}/>
+                    <HintButton isGameWon={props.gameWon} disableHint={props.disableHint} revealHint={props.revealHint}/>
                     {/*<div id={"hint-button"}></div>*/}
                     <div id={"menu-button"} ref={menuButtonRef} className={showMenuDropdown ? "menu-active" : ""} onClick={onMenuButtonClick}>☰</div>
                     <Tooltip anchorRef={menuButtonRef} isVisible={showMenuDropdownTooltip} content={"Stats and yesterday's answer have moved here!"} variant={"info"}/>

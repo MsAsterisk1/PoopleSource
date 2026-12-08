@@ -44,6 +44,17 @@
     }
 }
 
+#hint-button.won-disabled-free {
+    /* Example: A muted, desaturated green */
+    background-color: var(--hint-free);
+    cursor: default;
+    filter: saturate(40%);
+}
+
+#hint-button:disabled {
+    pointer-events: none;
+}
+
 #hint-icon {
     width: 70%;
     height: 70%;

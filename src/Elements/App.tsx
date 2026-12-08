@@ -6,13 +6,14 @@ import {Stats} from "./Content/Stats/Stats";
 import {Intro} from "./Content/Intro/Intro";
 import {GameArea} from "./Content/Gameplay/GameArea";
 import {Modal} from "./Content/Modal";
-import {getGuesses, getTimeLastWon, setSavedHintLevel} from "../localStorageUtils.ts";
+import {getGuesses, getSavedHintLevel, getTimeLastWon, setSavedHintLevel} from "../localStorageUtils.ts";
 import {getDist, getStartWord} from "../wordUtils.ts";
 import {EmojiRain} from "./Content/Gameplay/EmojiRain.tsx";
 import {useNavigate, useSearchParams} from "react-router";
 import Yesterday from "./Content/Yesterday/Yesterday.tsx";
 import {daysSinceEpoch} from "../timeUtils.ts";
 import {Advertisement} from "./Content/Advertising/Advertisement.tsx";
+import {useOnConsentUiSettled} from "../useOnConsentUiSettled.ts";
 
 function App(props: {test?: boolean}) {
     const [showStats, setShowStats] = useState(false)
@@ -28,19 +29,26 @@ function App(props: {test?: boolean}) {
     // when 1: using a hint shows which letter to change, and what to change it to. sets hint level to 2
     // when 2: hint button disabled
     // set to 0 when a guess is made
-    const [hintLevel, setHintLevel] = useState(0)
+    const [hintLevel, setHintLevel] = useState(getSavedHintLevel() ?? 0)
 
     const [searchParams] = useSearchParams();
     const navigate = useNavigate();
 
     const [showIntroFirstTime, setShowIntroFirstTime] = useState(true)
 
-    if (getTimeLastWon() === undefined) {
-        if (showIntroFirstTime) {
-            setShowIntroFirstTime(false)
-            setShowIntro(true)
+    useOnConsentUiSettled(() => {
+        if (getTimeLastWon() === undefined) {
+            if (showIntroFirstTime) {
+                setShowIntroFirstTime(false)
+                setShowIntro(true)
+            }
         }
-    }
+    });
+
+
+    useEffect(() => {
+        setSavedHintLevel(hintLevel)
+    }, [hintLevel]);
 
     useEffect(() => {
         const fusetag = window.fusetag
@@ -69,13 +77,11 @@ function App(props: {test?: boolean}) {
 
     const onMakeGuess = useCallback(() => {
         setHintLevel(0)
-        setSavedHintLevel(0)
     }, [])
     
     const revealHint = useCallback(() => {
-        setSavedHintLevel(Math.min(hintLevel + 1, 2))
         setHintLevel(value => Math.min(value + 1, 2))
-    }, [hintLevel])
+    }, [])
 
     function testNext() {
         setTestIndex(testIndex + 1)
@@ -85,7 +91,7 @@ function App(props: {test?: boolean}) {
 
     return (
         <div className="App">
-            <Header disableHint={getGuesses().at(-1) === "poop" || hintLevel === 2} revealHint={revealHint} setShowYesterday={setShowYesterday} setShowStats={setShowStats} setShowIntro={setShowIntro}/>
+            <Header gameWon={gameWon} disableHint={gameWon || hintLevel === 2} revealHint={revealHint} setShowYesterday={setShowYesterday} setShowStats={setShowStats} setShowIntro={setShowIntro}/>
 
             <GameArea onMakeGuess={onMakeGuess} hintLevel={hintLevel} setHintLevel={setHintLevel} testIndex={testIndex} test={props.test} onGameOver={onGameOver}/>
             <EmojiRain active={showEmojiRain} count={100}/>

@@ -1,7 +1,7 @@
 import {Row} from "./Row";
 import "./RowContainer.css"
 import {getBestLetterToChange, getBestNextLetter} from "../../../../wordUtils.ts";
-import {useEffect, useState} from "react";
+import {useCallback, useEffect, useState} from "react";
 
 type RowContainerProps = {
     words: string[];
@@ -16,7 +16,7 @@ export function RowContainer(props: RowContainerProps) {
 
     const [hintColumn, setHintColumn] = useState(-1)
     const [hintLetter, setHintLetter] = useState("")
-    
+
     useEffect(() => {
         if (props.hintLevel < 1) {
             setHintColumn(-1)
@@ -31,17 +31,17 @@ export function RowContainer(props: RowContainerProps) {
         
     }, [props.hintLevel, props.words])
     
-    function WordToRow(word: string, index: number) {
+    const wordToRow = useCallback((word: string, index: number) => {
         if (index === props.words.length - 1) {
             return <Row hintColumn={hintColumn} hintLetter={hintLetter} word={word} key={index} />;
         } else {
             return <Row word={word} key={index}/>;
         }
-    }
+    }, [hintColumn, hintLetter, props.words.length])
 
     function MakeRows() {
         return [
-            ...props.words.map(WordToRow),
+            ...props.words.map(wordToRow),
             !props.gameOver ? <Row
                 wiggle={props.invalidEntry}
                 suppressHighlight

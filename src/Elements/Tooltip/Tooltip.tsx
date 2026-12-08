@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useFloating, offset, shift, autoUpdate, arrow } from '@floating-ui/react';
 import './Tooltip.css';

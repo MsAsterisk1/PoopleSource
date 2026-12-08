@@ -1,8 +1,9 @@
 import "./Results.css"
-import {getGuesses, getTimeLastPlayed} from "../../../localStorageUtils.ts";
+import {getGuesses, getTimeLastWon} from "../../../localStorageUtils.ts";
 import {getDist} from "../../../wordUtils.ts";
 import {useState} from "react";
 import {daysSinceEpoch} from "../../../timeUtils.ts";
+import {trackShare} from "../../../eventUtils.ts";
 
 export function Results() {
 
@@ -13,7 +14,9 @@ export function Results() {
     const shortestDist = getDist(guesses[0] ?? "")
 
     async function copyResults() {
-        let resultsString = `Poople #${daysSinceEpoch(getTimeLastPlayed())} ${guesses.length - 1}/${shortestDist}\n`
+        let resultsString = `Poople #${daysSinceEpoch(getTimeLastWon())} ${guesses.length - 1}/${shortestDist}\n`
+
+        trackShare(daysSinceEpoch(getTimeLastWon()))
 
         for (const guess of guesses) {
             for (let i = 0; i < 4; i++) {
@@ -45,8 +48,8 @@ export function Results() {
 
     return (
         <div className="Results">
-            You used <b>{guesses.length - 1} guesses.</b><br/>
-            The best solution was <b>{shortestDist} guesses.</b><br/>
+            You used <b>{guesses.length - 1} moves.</b><br/>
+            The best solution was <b>{shortestDist} moves.</b><br/>
             <span onClick={() => copyResults()} className={"linkStyle"}>Copy results</span>
             <span className={"ResultsCopyFeedback" + (showCopyFeedback ? " show" : "") + (copySuccess ? " success" : " error")}></span>
         </div>

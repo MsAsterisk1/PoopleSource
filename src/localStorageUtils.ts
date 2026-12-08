@@ -1,4 +1,5 @@
 import {VERSION} from "./versionManager.ts";
+import {trackEarnedHintStreak} from "./eventUtils.ts";
 
 export function getGuesses(orElse?: string[]): string[] {
     return JSON.parse(localStorage.getItem("guesses") ?? (JSON.stringify(orElse ?? [])));
@@ -23,6 +24,12 @@ export function winGame(excessGuesses: number) {
     localStorage.setItem("games", JSON.stringify(games));
     localStorage.setItem("dateLastWon", JSON.stringify(Date.now()));
     const newStreak = getStreak() + 1
+
+    if (newStreak % 10 === 0) {
+        setHints(getHints() + 1)
+        trackEarnedHintStreak()
+    }
+
     setStreak(newStreak)
 
     if (newStreak > getBestStreak()) {
@@ -81,15 +88,15 @@ export function getLatestVersionPlayed() {
     return localStorage.getItem("version");
 }
 
-const OBFUSCATE_MASK = 0x9E31032C // random 32 bit int
-const OBFUSCATE_OFFSET = 1234
+// 3 hints for new players
+const STARTING_HINTS = 3
 
 export function setHints(value: number) {
     setObfuscated("hints", value)
 }
 
 export function getHints() {
-    return getObfuscated("hints")
+    return getObfuscated("hints") ?? STARTING_HINTS
 }
 
 export function setSavedHintLevel(value: number) {
@@ -99,6 +106,9 @@ export function setSavedHintLevel(value: number) {
 export function getSavedHintLevel() {
     return getObfuscated("hintLevel")
 }
+
+const OBFUSCATE_MASK = 0x9E31032C // random 32 bit int
+const OBFUSCATE_OFFSET = 1234
 
 function setObfuscated(key: string, value: number) {
     let obfs_key = key;

@@ -1,4 +1,5 @@
 import "./Box.css"
+import {useEffect, useState} from "react";
 
 type BoxProps = {
     letter?: string;
@@ -8,14 +9,18 @@ type BoxProps = {
 }
 
 export function Box(props: BoxProps) {
-    let displayLetter = ""
-    if (props.hint && props.hintLetter) {
-        displayLetter = props.hintLetter.toUpperCase()
-    }
-    if (props.letter) {
-        displayLetter = props.letter.toUpperCase()
-    }
+    const [displayLetter, setDisplayLetter] = useState("")
 
+    useEffect(() => {
+        if (props.letter) {
+            setDisplayLetter(props.letter.toUpperCase())
+        } else if (props.hint && props.hintLetter) {
+            setDisplayLetter(props.hintLetter.toUpperCase())
+        } else {
+            setDisplayLetter("")
+        }
+    }, [props.hint, props.hintLetter, props.letter])
+    
     return (
         <div className={"Box" + (props.highlight ? " highlight" : "") + (props.hint ? " hint" : "") + (props.hintLetter && !props.letter ? " hint-letter" : "")}>
             {displayLetter}

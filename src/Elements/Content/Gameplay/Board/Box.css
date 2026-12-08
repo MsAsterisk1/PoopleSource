@@ -9,7 +9,7 @@
     height: min(4rem, 15vw);
     margin: .2rem;
     font-size: 2rem;
-    line-height: min(3.5rem, 13vw);
+    line-height: min(4rem, 15vw);
     font-weight: bold;
     text-align: center;
     -webkit-user-select: none;
@@ -25,7 +25,7 @@
     /*box-shadow: 0 0 0.1rem 0.2rem rgb(30 143 255 / 0.0);*/
 
     &.hint {
-        --glow-color: rgb(30 143 255 / 0.5);
+        --glow-color: color-mix(in srgb, var(--accent_color), transparent);
         --glow-blur: 0.2rem;
 
         --ramp-duration: 500ms;    /* how long to ramp 0 → max */
@@ -45,9 +45,9 @@
         background-color: color-mix(in srgb, var(--glow-color) calc(var(--glow) * 100%), transparent);
 
         &.hint-letter {
-            color: var(--secondary_color);
-            -webkit-text-fill-color: transparent;
-            -webkit-text-stroke: 1px var(--primary_color);
+            color: color-mix(in srgb, var(--primary_color) 50%, var(--accent_color) 50%);
+            font-weight: normal;
+            /*-webkit-text-stroke: 1px var(--primary_color);*/
         }
     }
 }

@@ -16,7 +16,7 @@
     }
 
     height: calc(var(--num_options) * var(--option-height) + (var(--num_options) - 1) * 1px);
-    max-height: 70vh;
+    max-height: 70svh;
 
     transition-property: height, border-bottom-color;
     transition-duration: 0.2s;

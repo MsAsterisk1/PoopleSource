@@ -1,63 +1,48 @@
 import "./EmojiRain.css"
-import {type ReactElement, useState} from "react";
+import {useMemo} from "react";
 
 type EmojiRainProps = {
     count: number,
     active?: boolean,
 }
 
-export function EmojiRain(props: EmojiRainProps) {
-    const emojis: ReactElement[] = []
+type Drop = {
+    left: number
+    rotation: number
+    delay: number
+    duration: number
+}
 
-    const [initialized, setInitialized] = useState(false)
-    const [positions, setPositions] = useState<number[]>([])
-    const [rotations, setRotations] = useState<number[]>([])
-    const [delays, setDelays] = useState<number[]>([])
-    const [durations, setDurations] = useState<number[]>([])
+function makeDrops(count: number): Drop[] {
+    return Array.from({length: count}, () => ({
+        left: Math.random() * 100,
+        rotation: Math.random() * 30 - 15,
+        delay: Math.random() * 3000,
+        duration: Math.random() * 1000 + 2500,
+    }))
+}
 
+export function EmojiRain({count, active = false}: EmojiRainProps) {
+    const drops = useMemo(() => makeDrops(count), [count])
 
-    function randomizeEmojis() {
-        const pos: number[] = []
-        const rot: number[] = []
-        const del: number[] = []
-        const dur: number[] = []
-        for (let i = 0; i < props.count; i++) {
-            pos.push(Math.random() * 100)
-            rot.push(Math.random() * 30 - 15)
-            del.push(Math.random() * 3000)
-            dur.push(Math.random() * 1000 + 2500)
-        }
-        setPositions(pos)
-        setRotations(rot)
-        setDelays(del)
-        setDurations(dur)
-    }
-
-    if (!initialized) {
-        setInitialized(true)
-        randomizeEmojis()
-    }
-    
-    if (props.active) {
-        for (let i = 0; i < props.count; i++) {
-            emojis[i] = <div
-                style={{
-                    left: `${positions[i]}%`,
-                    animationDelay: `${delays[i]}ms`,
-                    animationDuration: `${durations[i]}ms`,
-                    rotate: `${rotations[i]}deg`,
-                }}
-                className="EmojiRaindrop"
-                key={i}
-            >
-                💩
-            </div>
-        }
-    }
+    if (!active) return null
 
     return (
         <div className="EmojiRain">
-            {emojis}
+            {drops.map((drop, i) => (
+                <div
+                    key={i}
+                    className="EmojiRaindrop"
+                    style={{
+                        left: `${drop.left}%`,
+                        animationDelay: `${drop.delay}ms`,
+                        animationDuration: `${drop.duration}ms`,
+                        rotate: `${drop.rotation}deg`,
+                    }}
+                >
+                    💩
+                </div>
+            ))}
         </div>
-    );
+    )
 }

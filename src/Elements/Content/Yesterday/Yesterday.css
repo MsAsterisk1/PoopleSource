@@ -1,12 +1,12 @@
 .Yesterday {
     margin-top: 2rem;
-    width: min(calc(90vw - 3rem), max(30vw, 20em));
+    width: min(calc(90svw - 3rem), max(30svw, 20em));
     overflow: clip;
 }
 
 .Yesterday .row-container {
     overflow-y: auto;
-    height: 50vh;
+    height: 50svh;
 }
 
 .Yesterday .row-container::-webkit-scrollbar {
