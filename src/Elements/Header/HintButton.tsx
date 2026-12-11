@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { useFuseRewarded } from './../../useFuseRewarded';
-import { getHints, setHints } from "../../localStorageUtils.ts";
+import {getHints, getHintsUsed, setHints, setHintsUsed} from "../../localStorageUtils.ts";
 import './HintButton.css';
 
 import LightbulbIcon from './icons/lightbulb.svg?react';
@@ -148,6 +148,7 @@ export default function HintButton({ disableHint, isGameWon, revealHint }: HintB
                 return nextHints;
             });
             trackUsedHint(daysSinceEpoch())
+            setHintsUsed(getHintsUsed() + 1)
             revealHint();
         } else if (adReady) {
             showRewardedAd();

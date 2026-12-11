@@ -107,6 +107,14 @@ export function getSavedHintLevel() {
     return getObfuscated("hintLevel")
 }
 
+export function setHintsUsed(value: number) {
+    localStorage.setItem("hintsUsed", JSON.stringify(value))
+}
+
+export function getHintsUsed() {
+    return parseInt(localStorage.getItem("hintsUsed") ?? "0") || 0
+}
+
 const OBFUSCATE_MASK = 0x9E31032C // random 32 bit int
 const OBFUSCATE_OFFSET = 1234
 

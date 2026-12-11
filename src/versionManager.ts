@@ -1,6 +1,6 @@
 export const MAJOR = 1
-export const MINOR = 133
-export const PATCH = 3
+export const MINOR = 134
+export const PATCH = 0
 
 export const VERSION = buildVersionString(MAJOR, MINOR, PATCH)
 

@@ -8,7 +8,7 @@ import {
     getTimeLastPlayed,
     getTimeLastWon,
     setGuesses, setStreak,
-    setTimeLastPlayed, getSavedHintLevel
+    setTimeLastPlayed, getSavedHintLevel, setHintsUsed, getHintsUsed
 } from "../../../localStorageUtils.ts";
 import {
     getDist,
@@ -87,6 +87,8 @@ export function GameArea({
         setTimeLastPlayed();
 
         if (initialGame.needsReset) {
+            setHintsUsed(0)
+
             trackGameStart(daysSinceEpoch())
         }
 
@@ -115,7 +117,7 @@ export function GameArea({
             if (!test) {
                 const excessMoves = nextWords.length - 1 - getDist(words[0])
                 winGame(excessMoves);
-                trackGameEnd(daysSinceEpoch(), excessMoves)
+                trackGameEnd(daysSinceEpoch(), excessMoves, getHintsUsed())
             }
             onGameOver?.();
         }

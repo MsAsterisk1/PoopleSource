@@ -31,10 +31,11 @@ export function trackGameStart(gameId: number) {
     })
 }
 
-export function trackGameEnd(gameId: number, excessMoves: number) {
+export function trackGameEnd(gameId: number, excessMoves: number, hintsUsed: number) {
     trackEvent('level_end', {
         level_name: gameId,
-        excess_moves: excessMoves
+        excess_moves: excessMoves,
+        hints_used: hintsUsed
     })
 }
 

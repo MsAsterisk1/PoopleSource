@@ -1,5 +1,5 @@
 import "./Results.css"
-import {getGuesses, getTimeLastWon} from "../../../localStorageUtils.ts";
+import {getGuesses, getHintsUsed, getTimeLastWon} from "../../../localStorageUtils.ts";
 import {getDist} from "../../../wordUtils.ts";
 import {useState} from "react";
 import {daysSinceEpoch} from "../../../timeUtils.ts";
@@ -14,7 +14,14 @@ export function Results() {
     const shortestDist = getDist(guesses[0] ?? "")
 
     async function copyResults() {
-        let resultsString = `Poople #${daysSinceEpoch(getTimeLastWon())} ${guesses.length - 1}/${shortestDist}\n`
+        let resultsString = `Poople #${daysSinceEpoch(getTimeLastWon())} ${guesses.length - 1}/${shortestDist}`
+
+        const hintsUsed = getHintsUsed()
+        if (hintsUsed > 0) {
+            resultsString += ` (${hintsUsed} hint${hintsUsed > 1 ? "s" : ""})`
+        }
+
+        resultsString += `\n`
 
         trackShare(daysSinceEpoch(getTimeLastWon()))
 
